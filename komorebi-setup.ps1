@@ -1,6 +1,6 @@
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
     Write-Host "Restarting as Administrator"
-    Start-Process powershell "-ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+    Start-Process pwsh "-NoExit -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
     exit
 }
 
@@ -35,14 +35,10 @@ if (!(Test-Command komorebic)) {
 }
 
 Write-Host "Creating scheduled tasks"
+#this is so stupid  
+schtasks /create /tn "Komorebi_Enable" /tr 'cmd /c "nircmd.exe setdisplay 2560 1440 32 65 && komorebic start --bar"' /sc ONCE /st 00:00 /rl highest /f
 
-schtasks /create /tn "Komorebi_Enable" `
-    /tr "powershell -NoProfile -WindowStyle Hidden -Command `"nircmd setdisplay 2560 1440 32 65; komorebic start --bar`"" `
-    /sc on-demand /rl highest /f
-
-schtasks /create /tn "Komorebi_Disable" `
-    /tr "powershell -NoProfile -WindowStyle Hidden -Command `"komorebic stop --bar; nircmd setdisplay 1920 1080 32 65`"" `
-    /sc on-demand /rl highest /f
+schtasks /create /tn "Komorebi_Disable" /tr 'cmd /c "nircmd.exe setdisplay 1920 1080 32 65 && komorebic stop --bar"' /sc ONCE /st 00:00 /rl highest /f
 
 Write-Host "Scheduled tasks created."
 
@@ -71,3 +67,4 @@ Write-Host "Shortcuts created."
 Write-Host "✅ Ctrl+Alt+1 → 1080p, stop komorebi"
 Write-Host "✅ Ctrl+Alt+2 → 1440p, start komorebi"
 Write-Host "You can find the shortcuts in the Start Menu under 'Programs', and change key combinations."
+Pause
